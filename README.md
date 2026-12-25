@@ -1,94 +1,57 @@
-# Implementing_A_star_on_Turtlebot3 - Phase 3
+# A* path planning for TurtleBot3
 
-Enter all values in metres and degrees.
- 
-## How to Run
-1. Clone this repo or extract the zip file "proj3_group13_gazebo_python". <br>
+## Phase 3 · Standalone planner
 
-2. To run the code, navigate to the "proj3_group13_gazebo_python/Phase_3" folder. From the terminal, run the command `python3 Turtlebot_A_star.py 
-` <br>
-3. Enter all values that the program asks for in metres and degrees.If the points provided are in the obstacle space, program will terminate.<br>
-4. To view the simulation of "video1_orange.avi" enter the following parameters -   
--Start_x, start_y, start_angle (entered separately) : (-4, -3.5, 30)  
--Goal_x, Goal_y : (0.5, -2.5)      
--rpm1, rpm2 = 40,50   
--radius of rigid robot = 0.105   
--Clearance : 0.2   
-Open the video "output.avi"    
+Run `python3 Turtlebot_A_star.py` from the repository root with NumPy,
+Matplotlib and OpenCV installed. Keep the `plots/` directory in place.
+The planner imports `obstacle_check.py` from the same directory.
 
-5. To view the simulation of "video2_black.avi" enter the following parameters -   
--Start_x, start_y, start_angle (entered separately) : (-4, -4, 30)    
--Goal_x, Goal_y :  (4, 2.5)     
--rpm1, rpm2 = 40,50    
--radius of rigid robot = 0.105   
--Clearance : 0.2    
-Open the video "output.avi"   
+The checked-in example runs **without prompting**. In the testing section
+of the planner, the start is (−4, −3) metres at 60°, the goal is (4, 2.3)
+metres, wheel speeds are 20 and 30 RPM, radius is 0.105 m and clearance
+is 0.4 m. Edit the active constants to change the route. The commented
+input block appears before those assignments, so enabling it alone will
+still leave the defaults in effect.
 
-6. Close the figure generated after the program ends.
+The earlier recordings used these inputs, with a 0.105 m radius and
+0.2 m clearance.
 
+| Recording | Start (m) | Heading | Goal (m) | RPM |
+| --- | --- | --- | --- | --- |
+| `video1_orange.avi` | (−4, −3.5) | 30° | (0.5, −2.5) | 40, 50 |
+| `video2_black.avi` | (−4, −4) | 30° | (4, 2.5) | 40, 50 |
 
+A successful run writes `turtlebot_velocities.json`, `output.avi` and
+frames under `plots/`, including `plots/plot.png`. Use a working copy
+if you want to preserve the tracked outputs. Close the plot to finish.
 
+## Phase 4 · Gazebo simulation
 
-## Organisation of code
-The code is split into 2 python programs which are:-
-1. **Turtlebot_A_star.py** is main python file which has the A star algorithm, code for non-holonomic constraints, video generation and plotting.
- 
-2. **obstacle_check.py** checks whether a point is within an obstacle or not.
- 
-## Output
-The simulation video is output as **output.avi** and the frames are available in the "plots" folder.
-The final image is "plots.png" in the plots folder.
+This project targets ROS 1 Melodic on Ubuntu 18.04. Use a separate ROS
+master for the simulation with no physical robot connected.
 
-## System and library requirements.
- - Python3
- - Numpy
- - OpenCV
- - Math
- - Matplotlib
- - Time
-  
- ## Installation 
- Above mentioned dependencies can be installed using the following links:   
- Numpy -https://docs.scipy.org/doc/numpy-1.10.1/user/install.html   
- OpenCV -https://docs.opencv.org/master/d5/de5/tutorial_py_setup_in_windows.html   
- Math - https://datatofish.com/install-package-python-using-pip/   
- Matplotlib - https://matplotlib.org/users/installing.html   
- 
+1. Install Gazebo ROS, xacro and the TurtleBot3 description and simulation
+   packages. Copy [the catkin package](Project_3_Phase%204/a_star_turtlebot/)
+   directly into your catkin workspace as `src/a_star_turtlebot`. The
+   similarly named `Project 3 Phase 4` directory has no catkin package.
+2. Run `catkin_make` from the workspace root. In each Bash terminal,
+   source `devel/setup.bash` from that root. Check that
+   `rospack find a_star_turtlebot` resolves to the copied package.
+3. Launch the bundled world with the start pose from the default planner
+   example. The launch file takes yaw in **radians**.
 
-# Implementing_A_star_on_Turtlebot3 - Phase 4
- 
- 1. First of all, this project is done in ROS melodic (ubuntu 18.04).   
-2. Have a catkin workspace ready with build, devel, src and .catkin_workspace.   
-3. Clone/copy the repository: https://github.com/kulbir-ahluwalia/Implementing_A_star_on_Turtlebot3   
-4. Clone it at or paste it at the src folder of catkin-ws: username@pcname:~/catkin_ws/src   
-5. Change directory to catkin_ws by running the following command in new terminal: cd catkin_ws   
-6. Then run another command in the same terminal: catkin_make  
-7. The next command is (if you are using bash) : source devel/setup.bash   
-Important Note: Have turtle bot 3 installed in your workspace already before you proceed to next step. If you install it now then start over from the step 5.       
-
-**For Video 1:-**  
-8. We use the following command to run the Gazebo world: 
+```bash
+roslaunch a_star_turtlebot a_star_launch_turtlebot.launch x_pos:=-4 y_pos:=-3 Yaw:=1.0472
 ```
-roslaunch a_star_turtlebot a_star_launch_turtlebot_burger.launch x_pos:=-4 y_pos:=-2.8 Yaw:=0.349   
-```
-Here enter the start coordinates (x-coordinate goes at x_pos, y-coordinate goes at y_pos, Yaw takes angles in radians)    
 
-9. This should spawn the turtlebot3 launched in the Gazebo at the desired start coordinates.   
-10. Open another terminal.    
-11. Change directory to catkin_ws by running the following command: cd catkin_ws   
-12. The next command is (if you are using bash) : source devel/setup.bash    
-13. Now run the following command to execute the python script: 
-```     
-rosrun a_star_turtlebot turtlebot3_test1.py    
-```
-Now this makes the robot move to the goal node.   
+The launch file spawns the Burger model. It does not start a controller.
+For the other recorded start pose, use `x_pos:=-4 y_pos:=-2.8 Yaw:=0.349`.
 
+### What the included publisher does
 
-For Video 2, it's the following command in one terminal:-
-```
-roslaunch a_star_turtlebot a_star_launch_turtlebot_burger.launch x_pos:=-4 y_pos:=-3 Yaw:=1.0472   
-```
-followed by this in another terminal:-
-```
-rosrun a_star_turtlebot turtlebot3_video2.py   
-```
+The only packaged Python node is `python_scripts/dummy.py`. In a second
+sourced terminal connected only to Gazebo, `rosrun a_star_turtlebot dummy.py`
+publishes its **built-in** sequence on `/cmd_vel`. It sends a stop command
+at the end and then waits until interrupted. It does not read the planner's
+JSON output. The two video-specific controllers are absent from this
+checkout, so this example cannot reproduce those routes automatically.
